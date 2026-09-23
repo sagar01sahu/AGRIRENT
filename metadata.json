@@ -1,0 +1,6 @@
+{
+  "name": "AGRIRENT Backend Platform",
+  "description": "Enterprise Java 21 / Spring Boot 3.x microservices backend for agri-equipment rental, B2B crop marketplace, and plug-and-play AI advisory engine with PostgreSQL schemas and API contracts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

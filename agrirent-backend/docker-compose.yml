@@ -1,0 +1,55 @@
+# =================================================================
+# AGRIRENT PLATFORM: Single Monolithic Docker Compose
+# Only 2 lightweight containers: Postgres and the Core Monolith!
+# Total memory footprint: ~500MB RAM
+# =================================================================
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: agrirent-postgres
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_DB=agrirent_db
+      - POSTGRES_USER=${DB_USERNAME:-agrirent_admin}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-agrirent_secure_pass_2026}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agrirent_admin -d agrirent_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  agrirent-app:
+    build:
+      context: .
+      dockerfile: agrirent-core/Dockerfile
+    container_name: agrirent-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=agrirent_db
+      - DB_USERNAME=${DB_USERNAME:-agrirent_admin}
+      - DB_PASSWORD=${DB_PASSWORD:-agrirent_secure_pass_2026}
+      - JWT_SECRET=${JWT_SECRET:-agrirent_super_secure_secret_key_minimum_256_bits_length_string_12345}
+      - AI_MODEL_PROVIDER=${AI_MODEL_PROVIDER:-noop}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - STT_PROVIDER=${STT_PROVIDER:-noop}
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/api/v1/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+
+volumes:
+  pgdata:
