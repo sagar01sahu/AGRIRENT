@@ -12,6 +12,22 @@ export default defineConfig(() => {
       },
     },
     server: {
+      proxy: {
+        '/api/v1': {
+          target: 'http://localhost:8080',
+          changeOrigin: true,
+        },
+        '/weatherstack': {
+          target: 'https://api.apilayer.net/weatherstack',
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/weatherstack/, ''),
+        },
+        '/ipstack': {
+          target: 'https://api.apilayer.net/ipstack',
+          changeOrigin: true,
+          rewrite: (p) => p.replace(/^\/ipstack/, ''),
+        },
+      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
